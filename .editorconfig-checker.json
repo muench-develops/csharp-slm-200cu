@@ -1,0 +1,9 @@
+{
+  "Exclude": [
+    "\\.git/",
+    "\\.ipynb$",
+    "\\.jsonl$",
+    "megalinter-reports/",
+    "figures/"
+  ]
+}
