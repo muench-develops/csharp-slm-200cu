@@ -1,0 +1,37 @@
+---
+description: Clean Code, TDD, small PRs, and always-on coding skills
+alwaysApply: true
+---
+
+# Clean Code and TDD
+
+- Write small, single-responsibility functions with expressive names.
+- Keep nesting shallow. Do not leave dead abstractions or unused code.
+- Follow strict TDD: failing test, then minimal code, then refactor.
+- Do not add production behavior without a test that would have failed first.
+- Keep modules typed and focused. Reuse existing helpers before adding new ones.
+
+## Small PRs and git workflow
+
+- Keep PRs small and focused. Target about 200-400 changed lines per PR.
+- One task equals one PR.
+- Work only on feature branches (`feat/...`, `fix/...`).
+- Never push to `main`.
+- Wait for green CI.
+- Never merge without Justin's explicit approval.
+
+## Always-on coding skills and tools
+
+- Ponytail: smallest correct change; reuse existing code; run `/ponytail-review`
+  before finishing.
+- RTK: use `rtk <cmd>` (`rtk git status`, `rtk gh pr view`) to compress shell
+  output.
+- Caveman: terse answers (`/caveman`); normal code and Conventional Commits.
+- Graphify: run `graphify query "<question>"` or `/graphify .` before raw grep.
+- Deslop: run `/deslop` on the diff after AI-written changes.
+- Cloudflare `security-audit`: run on every feature branch before opening a PR.
+- Addy Osmani agent-skills: follow the matching skill
+  (`spec-driven-development`, `planning-and-task-breakdown`,
+  `test-driven-development`, `code-review-and-quality`,
+  `security-and-hardening`, `git-workflow-and-versioning`,
+  `shipping-and-launch`).

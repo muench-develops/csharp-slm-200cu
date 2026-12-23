@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csharp-slm-eval"
+version = "0.1.0"
+description = "C# compile/xUnit evaluation harness and Colab compute-unit tracking for the 200 CU Same Budget, Two Worlds benchmark."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Justin Münch" }]
+keywords = ["csharp", "evaluation", "slm", "colab", "xunit"]
+dependencies = [
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "nbformat>=5.9",
+  "ruff>=0.6",
+]
+hf = [
+  "datasets>=2.19",
+]
+train = [
+  "torch",
+  "transformers>=4.44",
+  "datasets>=2.19",
+  "accelerate>=0.33",
+  "peft>=0.12",
+  "bitsandbytes>=0.43",
+  "tokenizers>=0.19",
+  "sentencepiece>=0.2",
+]
+
+[project.scripts]
+csharp-slm-eval = "csharp_slm_eval.cli:main"
+
+[project.urls]
+Repository = "https://github.com/muench-develops/csharp-slm-200cu"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+csharp_slm_eval = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "dotnet: tests that invoke the real dotnet CLI",
+]
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+src_paths = ["src", "tests", "scripts"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
