@@ -11,7 +11,7 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt  # noqa: E402
 
 WORLD_STYLES: dict[str, dict[str, Any]] = {
     "zero_shot": {"label": "Zero-shot baseline", "color": "#6b7280", "marker": "o", "linestyle": "--"},

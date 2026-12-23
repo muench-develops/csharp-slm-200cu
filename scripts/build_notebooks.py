@@ -40,8 +40,7 @@ def write_notebook(path: Path, cells: list[nbformat.NotebookNode]) -> None:
 
 
 WORLD_A = [
-    md(
-        """
+    md("""
 # World A — Pre-train a ~125M C# Transformer from scratch
 
 This notebook spends **85 Compute Units** of the 200 CU envelope on World A:
@@ -57,23 +56,17 @@ Google AI Pro has **no background execution**. Every checkpoint and the
 
 Default GPU tier: **L4 24 GB**. Use A100 40 GB only if World B uses the same tier.
 Read the live CU/hour rate from the Colab Resources panel and paste it below.
-"""
-    ),
+"""),
     md("## 1. Mount Google Drive and install dependencies"),
-    code(
-        """
+    code("""
 from google.colab import drive
 
 drive.mount("/content/drive")
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 %pip install -q transformers datasets accelerate tokenizers sentencepiece huggingface_hub
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 import os
 import sys
 from pathlib import Path
@@ -86,11 +79,9 @@ else:
     os.system(f"git -C {REPO_DIR} pull --ff-only")
 %pip install -q -e {REPO_DIR}
 sys.path.insert(0, str(REPO_DIR / "src"))
-"""
-    ),
+"""),
     md("## 2. Experiment configuration"),
-    code(
-        """
+    code("""
 from dataclasses import dataclass
 
 @dataclass
@@ -121,19 +112,15 @@ for path in (drive_root, ckpt_dir, tokenizer_dir):
     path.mkdir(parents=True, exist_ok=True)
 print(cfg)
 print("Drive root:", drive_root)
-"""
-    ),
-    md(
-        """
+"""),
+    md("""
 ## 3. Start or resume the Compute Unit tracker
 
 If this runtime disconnected, remount Drive and re-run from here. The tracker
 reloads `budget.jsonl`, restores consumed CU, and continues toward the next
 checkpoint at 5, 15, 40, or 85 CU.
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 from csharp_slm_eval.budget import BudgetTracker
 
 tracker = BudgetTracker(
@@ -150,11 +137,9 @@ else:
     tracker.start()
     print("Started World A budget tracker")
 print("Next checkpoint CU:", tracker.next_checkpoint())
-"""
-    ),
+"""),
     md("## 4. Stream C# pre-training text"),
-    code(
-        """
+    code("""
 from datasets import load_dataset
 
 def stream_csharp_texts(limit: int | None = None):
@@ -177,11 +162,9 @@ def stream_csharp_texts(limit: int | None = None):
 sample = list(stream_csharp_texts(limit=2))
 print("Sample C# chars:", [len(item) for item in sample])
 tracker.log(event="data_smoke", extra={"sample_docs": len(sample)})
-"""
-    ),
+"""),
     md("## 5. Train the C# BPE tokenizer (16k–32k vocab)"),
-    code(
-        """
+    code("""
 from tokenizers import Tokenizer, models, pre_tokenizers, trainers, processors, decoders
 from transformers import PreTrainedTokenizerFast
 
@@ -216,11 +199,9 @@ tokenizer = train_or_load_tokenizer()
 print("Vocab size:", tokenizer.vocab_size)
 assert 16000 <= cfg.vocab_size <= 32000
 tracker.log(event="tokenizer_ready", extra={"vocab_size": tokenizer.vocab_size})
-"""
-    ),
+"""),
     md("## 6. Build a ~125M-parameter Llama causal LM"),
-    code(
-        """
+    code("""
 import torch
 from transformers import LlamaConfig, LlamaForCausalLM, set_seed
 
@@ -258,19 +239,15 @@ assert 100_000_000 <= n_params <= 150_000_000, n_params
 device = "cuda" if torch.cuda.is_available() else "cpu"
 model.to(device)
 print("Device:", device)
-"""
-    ),
-    md(
-        """
+"""),
+    md("""
 ## 7. Pre-train until the next CU checkpoint
 
 The loop estimates Compute Unit spend from wall-clock time and `cu_per_hour`.
 When consumption crosses 5, 15, 40, or 85 CU, the model is saved to Drive and
 the tracker records the checkpoint. Re-run this cell after a disconnect.
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 import math
 import time
 from torch.utils.data import IterableDataset, DataLoader
@@ -357,11 +334,9 @@ for batch in loader:
         break
 
 print("World A pre-train cell finished. Snapshot:", tracker.snapshot())
-"""
-    ),
+"""),
     md("## 8. Optional C# function / xUnit formatting on remaining World A budget"),
-    code(
-        """
+    code("""
 from csharp_slm_eval.datasets import load_training_examples
 
 examples = load_training_examples(REPO_DIR / "benchmarks" / "train_csharp_functions.jsonl")
@@ -403,23 +378,19 @@ else:
     print("No remaining World A budget for formatting; skip.")
 
 print("Final World A snapshot:", tracker.snapshot())
-"""
-    ),
-    md(
-        """
+"""),
+    md("""
 ## 9. Disconnect hygiene
 
 After a checkpoint lands on Drive, stop the runtime if you are leaving.
 An idle L4 still spends Compute Units. Resume later by remounting Drive and
 re-running the tracker + training cells.
-"""
-    ),
+"""),
 ]
 
 
 WORLD_B = [
-    md(
-        """
+    md("""
 # World B — Fine-tune Qwen2.5-Coder-1.5B on C# functions and xUnit tests
 
 This notebook spends **85 Compute Units** on World B.
@@ -431,23 +402,17 @@ This notebook spends **85 Compute Units** on World B.
 
 Use the **same GPU tier** as World A (default L4 24 GB). Google AI Pro has no
 background execution, so Drive checkpointing and resume are required.
-"""
-    ),
+"""),
     md("## 1. Mount Google Drive and install dependencies"),
-    code(
-        """
+    code("""
 from google.colab import drive
 
 drive.mount("/content/drive")
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 %pip install -q transformers datasets accelerate peft bitsandbytes sentencepiece huggingface_hub
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 import os
 import sys
 from pathlib import Path
@@ -460,11 +425,9 @@ else:
     os.system(f"git -C {REPO_DIR} pull --ff-only")
 %pip install -q -e {REPO_DIR}
 sys.path.insert(0, str(REPO_DIR / "src"))
-"""
-    ),
+"""),
     md("## 2. Experiment configuration"),
-    code(
-        """
+    code("""
 from dataclasses import dataclass
 
 @dataclass
@@ -495,11 +458,9 @@ completions_dir = drive_root / "completions"
 for path in (drive_root, ckpt_dir, completions_dir):
     path.mkdir(parents=True, exist_ok=True)
 print(cfg)
-"""
-    ),
+"""),
     md("## 3. Start or resume the Compute Unit tracker"),
-    code(
-        """
+    code("""
 from csharp_slm_eval.budget import BudgetTracker
 
 tracker = BudgetTracker(
@@ -516,11 +477,9 @@ else:
     tracker.start()
     print("Started World B budget tracker")
 print("Next checkpoint CU:", tracker.next_checkpoint())
-"""
-    ),
+"""),
     md("## 4. Load the C# function / xUnit training split and eval prompts"),
-    code(
-        """
+    code("""
 from csharp_slm_eval.datasets import load_starter_tasks, load_training_examples
 
 train_rows = load_training_examples(REPO_DIR / "benchmarks" / "train_csharp_functions.jsonl")
@@ -532,20 +491,16 @@ def format_sft(instruction: str, response: str) -> str:
         "You are a C# assistant. Write only C# code.\\n\\n"
         f"### Instruction:\\n{instruction}\\n\\n### Response:\\n{response}"
     )
-"""
-    ),
-    md(
-        """
+"""),
+    md("""
 ## 5. Zero-shot baseline at 0 CU
 
 Generate one greedy completion per starter task with the untuned
 `Qwen/Qwen2.5-Coder-1.5B` weights. Charge this generation to the 30 CU buffer,
 not to the 85 CU World B training budget. The completions are written to Drive
 for notebook 03.
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 import json
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
@@ -586,11 +541,9 @@ if not zero_shot_path.exists():
 else:
     print("Zero-shot completions already exist:", zero_shot_path)
 tracker.log(event="zero_shot_ready", extra={"path": str(zero_shot_path), "checkpoint_cu": 0})
-"""
-    ),
+"""),
     md("## 6. Load Qwen2.5-Coder-1.5B with QLoRA, LoRA, or full fine-tuning"),
-    code(
-        """
+    code("""
 from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import BitsAndBytesConfig
 
@@ -637,11 +590,9 @@ if cfg.method in {"qlora", "lora"}:
             model = PeftModel.from_pretrained(model, resume_ckpt, is_trainable=True)
 
 print("Trainable method:", cfg.method)
-"""
-    ),
+"""),
     md("## 7. Fine-tune until 5, 15, 40, and 85 CU checkpoints"),
-    code(
-        """
+    code("""
 from torch.utils.data import Dataset, DataLoader
 
 class SftDataset(Dataset):
@@ -717,23 +668,19 @@ while not tracker.is_exhausted():
 
 save_checkpoint("latest")
 print("World B snapshot:", tracker.snapshot())
-"""
-    ),
-    md(
-        """
+"""),
+    md("""
 ## 8. Disconnect hygiene
 
 Keep the runtime open only while training. After each Drive checkpoint, you can
 stop the session and resume later. Notebook 03 reads `completions/` and
 `checkpoints/` from Drive.
-"""
-    ),
+"""),
 ]
 
 
 EVAL = [
-    md(
-        """
+    md("""
 # Evaluate checkpoints and plot World A vs World B
 
 This notebook uses the **30 CU buffer** (or CPU) to:
@@ -745,19 +692,15 @@ This notebook uses the **30 CU buffer** (or CPU) to:
 5. Write CSV/JSONL summaries and publication-ready comparison charts.
 
 Evaluate the same GPU-tier checkpoints at **0, 5, 15, 40, and 85 CU**.
-"""
-    ),
+"""),
     md("## 1. Mount Google Drive"),
-    code(
-        """
+    code("""
 from google.colab import drive
 
 drive.mount("/content/drive")
-"""
-    ),
+"""),
     md("## 2. Install .NET SDK and Python dependencies"),
-    code(
-        """
+    code("""
 %%bash
 set -euo pipefail
 if ! command -v dotnet >/dev/null 2>&1; then
@@ -766,15 +709,11 @@ if ! command -v dotnet >/dev/null 2>&1; then
     ln -sf /usr/share/dotnet/dotnet /usr/local/bin/dotnet
 fi
 dotnet --version
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 %pip install -q transformers accelerate peft bitsandbytes matplotlib
-"""
-    ),
-    code(
-        """
+"""),
+    code("""
 import os
 import sys
 from pathlib import Path
@@ -787,11 +726,9 @@ else:
     os.system(f"git -C {REPO_DIR} pull --ff-only")
 %pip install -q -e {REPO_DIR}
 sys.path.insert(0, str(REPO_DIR / "src"))
-"""
-    ),
+"""),
     md("## 3. Locate Drive artifacts"),
-    code(
-        """
+    code("""
 DRIVE = Path("/content/drive/MyDrive/csharp-slm-200cu")
 WORLD_A = DRIVE / "world_a"
 WORLD_B = DRIVE / "world_b"
@@ -803,11 +740,9 @@ for path in (EVAL_DIR, FIG_DIR):
 CHECKPOINTS = [0, 5, 15, 40, 85]
 print("World A checkpoints:", sorted((WORLD_A / "checkpoints").glob("cu-*")) if (WORLD_A / "checkpoints").exists() else [])
 print("World B checkpoints:", sorted((WORLD_B / "checkpoints").glob("cu-*")) if (WORLD_B / "checkpoints").exists() else [])
-"""
-    ),
+"""),
     md("## 4. Generate completions for each checkpoint"),
-    code(
-        """
+    code("""
 import json
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -869,11 +804,9 @@ for cu in CHECKPOINTS:
         generate_file(world_a_ckpt, EVAL_DIR / "completions" / f"world_a_cu{cu:02d}.jsonl")
     if world_b_ckpt.exists():
         generate_file(world_b_ckpt, EVAL_DIR / "completions" / f"world_b_cu{cu:02d}.jsonl")
-"""
-    ),
+"""),
     md("## 5. Run csharp_slm_eval with real dotnet build / dotnet test"),
-    code(
-        """
+    code("""
 import csv
 import json
 import subprocess
@@ -928,11 +861,9 @@ with metrics_csv.open("w", encoding="utf-8", newline="") as handle:
             }
         )
 print("Wrote", metrics_csv)
-"""
-    ),
+"""),
     md("## 6. Plot Compile Rate and Pass@1 vs Compute Units"),
-    code(
-        """
+    code("""
 from csharp_slm_eval.plot_results import plot_comparison
 
 figures = plot_comparison(EVAL_DIR / "metrics.csv", FIG_DIR)
@@ -945,10 +876,8 @@ with metrics_jsonl.open("w", encoding="utf-8") as handle:
     for row in summaries:
         handle.write(json.dumps(row) + "\\n")
 print("Wrote", metrics_jsonl)
-"""
-    ),
-    md(
-        """
+"""),
+    md("""
 ## 7. Article artifacts
 
 Copy these Drive files into the Medium draft:
@@ -958,8 +887,7 @@ Copy these Drive files into the Medium draft:
 - `eval/figures/compile_rate_vs_cu.png`
 - `eval/figures/pass_at_1_vs_cu.png`
 - World A / World B `budget.jsonl` logs
-"""
-    ),
+"""),
 ]
 
 

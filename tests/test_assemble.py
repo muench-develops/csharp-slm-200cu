@@ -1,9 +1,11 @@
+from typing import Any
+
 from csharp_slm_eval.assemble import assemble_program
 from csharp_slm_eval.models import CsharpTask
 
 
-def _task(**overrides: object) -> CsharpTask:
-    data = {
+def _task(**overrides: Any) -> CsharpTask:
+    data: dict[str, Any] = {
         "task_id": "t",
         "category": "algorithms",
         "prompt": "Add two ints",
@@ -15,7 +17,7 @@ def _task(**overrides: object) -> CsharpTask:
         "test_framework": "xunit",
     }
     data.update(overrides)
-    return CsharpTask(**data)  # type: ignore[arg-type]
+    return CsharpTask(**data)
 
 
 def test_wraps_method_body_with_signature() -> None:

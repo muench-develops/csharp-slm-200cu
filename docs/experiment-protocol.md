@@ -14,12 +14,12 @@ C# function synthesis scored by real `dotnet build` (Compile Rate) and
 
 ## Budget split
 
-| Bucket | Compute Units | Purpose |
-| --- | ---: | --- |
-| World A | 85 | Tokenizer already counted in the buffer; causal pre-training on permissive C# plus a short C# function / xUnit formatting stage |
-| World B | 85 | LoRA / QLoRA / full fine-tune of Qwen2.5-Coder-1.5B on the same C# function / xUnit training split |
-| Buffer | 30 | Environment smoke tests, dataset streaming checks, Drive I/O, zero-shot baseline generation, checkpoint evaluation |
-| **Total** | **200** | Google AI Pro monthly Colab allotment used as the experimental envelope |
+| Bucket    | Compute Units | Purpose                                                                                                                         |
+|-----------|--------------:|---------------------------------------------------------------------------------------------------------------------------------|
+| World A   |            85 | Tokenizer already counted in the buffer; causal pre-training on permissive C# plus a short C# function / xUnit formatting stage |
+| World B   |            85 | LoRA / QLoRA / full fine-tune of Qwen2.5-Coder-1.5B on the same C# function / xUnit training split                              |
+| Buffer    |            30 | Environment smoke tests, dataset streaming checks, Drive I/O, zero-shot baseline generation, checkpoint evaluation              |
+| **Total** |       **200** | Google AI Pro monthly Colab allotment used as the experimental envelope                                                         |
 
 Do not spend World A or World B units on evaluation. Evaluation belongs to the
 30 CU buffer and can also run on CPU after the GPU work is finished.
@@ -28,9 +28,9 @@ Do not spend World A or World B units on evaluation. Evaluation belongs to the
 
 Use one GPU tier for the entire comparison.
 
-| Role | GPU | VRAM | Notes |
-| --- | --- | --- | --- |
-| Default | NVIDIA L4 | 24 GB | Preferred for both worlds |
+| Role     | GPU         | VRAM  | Notes                                          |
+|----------|-------------|-------|------------------------------------------------|
+| Default  | NVIDIA L4   | 24 GB | Preferred for both worlds                      |
 | Optional | NVIDIA A100 | 40 GB | Allowed only if **both** worlds use A100 40 GB |
 
 Do not mix L4 World A with A100 World B. Record the live CU/hour rate from the
@@ -39,10 +39,10 @@ Colab Resources panel at the start of every session; published tables drift.
 Approximate late-2026 rates used by `BudgetTracker` when a live reading is not
 logged:
 
-| GPU tier | CU / hour (planning default) |
-| --- | ---: |
-| L4 24 GB | 1.94 |
-| A100 40 GB | 5.40 |
+| GPU tier   | CU / hour (planning default) |
+|------------|-----------------------------:|
+| L4 24 GB   |                         1.94 |
+| A100 40 GB |                         5.40 |
 
 At 1.94 CU/hour, 85 CU is about 44 L4-hours. At 5.40 CU/hour, 85 CU is about
 16 A100-hours.
@@ -52,13 +52,13 @@ At 1.94 CU/hour, 85 CU is about 44 L4-hours. At 5.40 CU/hour, 85 CU is about
 Evaluate the **same** starter C# benchmark (and optionally MultiPL-E
 `humaneval-cs`) at these World A / World B spend levels:
 
-| Checkpoint | Meaning |
-| --- | --- |
-| 0 CU | World A: randomly initialized model after tokenizer training. World B: zero-shot Qwen2.5-Coder-1.5B |
-| 5 CU | Early training |
-| 15 CU | Short-horizon comparison |
-| 40 CU | Mid-budget comparison |
-| 85 CU | Full world budget |
+| Checkpoint | Meaning                                                                                             |
+|------------|-----------------------------------------------------------------------------------------------------|
+| 0 CU       | World A: randomly initialized model after tokenizer training. World B: zero-shot Qwen2.5-Coder-1.5B |
+| 5 CU       | Early training                                                                                      |
+| 15 CU      | Short-horizon comparison                                                                            |
+| 40 CU      | Mid-budget comparison                                                                               |
+| 85 CU      | Full world budget                                                                                   |
 
 Primary metrics:
 

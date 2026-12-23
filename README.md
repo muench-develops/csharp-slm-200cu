@@ -14,11 +14,11 @@ compile, test, log compute-unit spend, and plot results.
 Google AI Pro includes **200 Colab Compute Units** per month. This experiment
 spends them as follows:
 
-| Bucket | CU | Work |
-| --- | ---: | --- |
-| World A | 85 | Pre-train from scratch |
+| Bucket  | CU | Work                                |
+|---------|---:|-------------------------------------|
+| World A | 85 | Pre-train from scratch              |
 | World B | 85 | Fine-tune `Qwen/Qwen2.5-Coder-1.5B` |
-| Buffer | 30 | Smoke tests, data prep, evaluation |
+| Buffer  | 30 | Smoke tests, data prep, evaluation  |
 
 Evaluate both worlds at **0, 5, 15, 40, and 85 CU** on the same GPU tier
 (default **L4 24 GB**, optional **A100 40 GB**). Full rules live in
@@ -26,7 +26,7 @@ Evaluate both worlds at **0, 5, 15, 40, and 85 CU** on the same GPU tier
 
 ## Repository layout
 
-```
+```text
 benchmarks/                 Starter eval tasks and the fine-tuning split
 docs/experiment-protocol.md 200 CU protocol, checkpoints, Colab notes
 notebooks/                  Colab notebooks for World A, World B, and eval

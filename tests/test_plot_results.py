@@ -1,7 +1,11 @@
 import csv
 from pathlib import Path
 
-from csharp_slm_eval.plot_results import load_metric_rows, plot_comparison, write_summary_csv
+from csharp_slm_eval.plot_results import (
+    load_metric_rows,
+    plot_comparison,
+    write_summary_csv,
+)
 
 
 def _write_rows(path: Path) -> None:

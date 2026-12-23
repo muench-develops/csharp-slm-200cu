@@ -127,7 +127,12 @@ def load_multipl_e_humaneval_cs(
             from datasets import load_dataset
         except ImportError as exc:
             raise ImportError("Install the hf extra to load MultiPL-E: pip install 'csharp-slm-eval[hf]'") from exc
-        dataset = load_dataset("nuprl/MultiPL-E", "humaneval-cs", split=split)
+        dataset = load_dataset(
+            "nuprl/MultiPL-E",
+            "humaneval-cs",
+            split=split,
+            revision="28441b6024e71d4a1c1c0f6bf171c935cd5a43f2",
+        )
         records = (dict(row) for row in dataset)
     tasks = [adapt_multipl_e_record(record) for record in records]
     if limit is not None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import tempfile
 import time
 from collections.abc import Callable, Iterable, Mapping
@@ -140,7 +140,13 @@ def summarize_results(results: Iterable[TaskResult]) -> dict[str, float | int]:
     items = list(results)
     n_tasks = len(items)
     if n_tasks == 0:
-        return {"n_tasks": 0, "compile_rate": 0.0, "pass_at_1": 0.0, "n_compiled": 0, "n_passed": 0}
+        return {
+            "n_tasks": 0,
+            "compile_rate": 0.0,
+            "pass_at_1": 0.0,  # nosec B105
+            "n_compiled": 0,
+            "n_passed": 0,
+        }
     n_compiled = sum(1 for item in items if item.compiled)
     n_passed = sum(1 for item in items if item.passed)
     return {
@@ -166,7 +172,7 @@ def _run_dotnet(cfg: EvalConfig, args: list[str], workdir: Path) -> object:
     env["DOTNET_SKIP_FIRST_TIME_EXPERIENCE"] = "1"
     command = [cfg.dotnet_bin, *args]
     try:
-        return subprocess.run(
+        return subprocess.run(  # nosec B603
             command,
             cwd=workdir,
             capture_output=True,
@@ -192,7 +198,7 @@ def _run_console(cfg: EvalConfig, workdir: Path) -> object:
     env = os.environ.copy()
     env["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
     try:
-        return subprocess.run(
+        return subprocess.run(  # nosec B603
             [cfg.dotnet_bin, "exec", str(dll)],
             cwd=workdir,
             capture_output=True,
