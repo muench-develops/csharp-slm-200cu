@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
 from csharp_slm_eval.models import CsharpTask
+
+# Public Hugging Face dataset commit for nuprl/MultiPL-E, not a credential.
+MULTIPL_E_REVISION = "28441b6024e71d4a1c1c0f6bf171c935cd5a43f2"  # DevSkim: ignore DS173237
 
 REQUIRED_TASK_FIELDS: tuple[str, ...] = (
     "task_id",
@@ -123,18 +127,27 @@ def load_multipl_e_humaneval_cs(
 ) -> list[CsharpTask]:
     """Load Hugging Face MultiPL-E humaneval-cs, or adapt in-memory records."""
     if records is None:
-        try:
-            from datasets import load_dataset
-        except ImportError as exc:
-            raise ImportError("Install the hf extra to load MultiPL-E: pip install 'csharp-slm-eval[hf]'") from exc
+        load_dataset = _import_hf_load_dataset()
         dataset = load_dataset(
             "nuprl/MultiPL-E",
             "humaneval-cs",
             split=split,
-            revision="28441b6024e71d4a1c1c0f6bf171c935cd5a43f2",
+            revision=MULTIPL_E_REVISION,
         )
         records = (dict(row) for row in dataset)
     tasks = [adapt_multipl_e_record(record) for record in records]
     if limit is not None:
         return tasks[:limit]
     return tasks
+
+
+def _import_hf_load_dataset() -> Callable[..., Any]:
+    """Import Hugging Face `load_dataset` without colliding with this module name."""
+    try:
+        module = importlib.import_module("datasets")
+    except ImportError as exc:
+        raise ImportError("Install the hf extra to load MultiPL-E: pip install 'csharp-slm-eval[hf]'") from exc
+    loader = getattr(module, "load_dataset", None)
+    if not callable(loader):
+        raise ImportError("Install the hf extra to load MultiPL-E: pip install 'csharp-slm-eval[hf]'")
+    return loader

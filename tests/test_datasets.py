@@ -4,9 +4,11 @@ from pathlib import Path
 import pytest
 
 from csharp_slm_eval.datasets import (
+    MULTIPL_E_REVISION,
     REQUIRED_TASK_FIELDS,
     adapt_multipl_e_record,
     load_jsonl,
+    load_multipl_e_humaneval_cs,
     load_starter_tasks,
     load_training_examples,
     validate_task_record,
@@ -83,6 +85,33 @@ def test_adapt_multipl_e_record_builds_console_task() -> None:
 def test_adapt_multipl_e_rejects_non_csharp() -> None:
     with pytest.raises(ValueError, match="C#"):
         adapt_multipl_e_record({"name": "x", "language": "py", "prompt": "", "tests": ""})
+
+
+def test_load_multipl_e_uses_hf_loader(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, str] = {}
+
+    def fake_load_dataset(name: str, config: str, split: str, revision: str) -> list[dict[str, str]]:
+        captured["name"] = name
+        captured["config"] = config
+        captured["split"] = split
+        captured["revision"] = revision
+        return [
+            {
+                "name": "HumanEval_0_has_close_elements",
+                "language": "cs",
+                "prompt": "class Problem {\n    public static bool HasCloseElements() {\n",
+                "tests": "    }\n}\n",
+            }
+        ]
+
+    monkeypatch.setattr(
+        "csharp_slm_eval.datasets._import_hf_load_dataset",
+        lambda: fake_load_dataset,
+    )
+    tasks = load_multipl_e_humaneval_cs(split="test", limit=1)
+    assert len(tasks) == 1
+    assert captured["name"] == "nuprl/MultiPL-E"
+    assert captured["revision"] == MULTIPL_E_REVISION
 
 
 def test_load_starter_from_explicit_path(tmp_path: Path) -> None:
